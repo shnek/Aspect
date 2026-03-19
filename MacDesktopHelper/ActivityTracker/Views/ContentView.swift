@@ -11,6 +11,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
     case calendarEvents = "Calendar Events"
     case syncStatus     = "Sync Status"
     case syncRules      = "Sync Rules"
+    case logs           = "Logs"
 
     var id: String { rawValue }
 
@@ -23,6 +24,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .calendarEvents: return "calendar.day.timeline.left"
         case .syncStatus:     return "arrow.triangle.2.circlepath"
         case .syncRules:      return "arrow.triangle.branch"
+        case .logs:           return "doc.plaintext"
         }
     }
 
@@ -31,6 +33,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
     static let activityItems:  [SidebarItem] = [.dashboard, .labels, .summary]
     static let calendarItems:  [SidebarItem] = [.accounts, .calendarEvents]
     static let syncItems:      [SidebarItem] = [.syncStatus, .syncRules]
+    static let logsItems:      [SidebarItem] = [.logs]
 }
 
 // MARK: - ContentView
@@ -79,6 +82,12 @@ struct ContentView: View {
                     sidebarRow(item)
                 }
             }
+
+            Section("Logs") {
+                ForEach(SidebarItem.logsItems) { item in
+                    sidebarRow(item)
+                }
+            }
         }
         .listStyle(.sidebar)
         .navigationTitle("Aspect")
@@ -108,6 +117,8 @@ struct ContentView: View {
             NavigationStack { SyncStatusView() }
         case .syncRules:
             NavigationStack { SyncRulesView() }
+        case .logs:
+            NavigationStack { LogViewerView() }
         }
     }
 
