@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleName</key>
+    <string>Aspect</string>
+    <key>CFBundleDisplayName</key>
+    <string>Aspect</string>
+    <key>CFBundleIdentifier</key>
+    <string>com.aspect.app</string>
+    <key>CFBundleShortVersionString</key>
+    <string>1.0.0</string>
+    <key>CFBundleVersion</key>
+    <string>1</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleExecutable</key>
+    <string>$(EXECUTABLE_NAME)</string>
+    <key>CFBundleIconFile</key>
+    <string>AppIcon</string>
+    <key>NSPrincipalClass</key>
+    <string>NSApplication</string>
+    <key>NSHumanReadableCopyright</key>
+    <string>Copyright © 2026 Aspect. All rights reserved.</string>
+    <!-- Accessibility: needed if we use accessibility APIs to track active app -->
+    <key>NSAccessibilityUsageDescription</key>
+    <string>Aspect uses accessibility features to track your active application and window for activity logging.</string>
+    <!-- Calendar access for sync features -->
+    <key>NSCalendarsUsageDescription</key>
+    <string>Aspect syncs your activity data to calendar events to help you review your day.</string>
+    <key>NSCalendarsWriteOnlyAccessUsageDescription</key>
+    <string>Aspect creates calendar events from your tracked activity sessions.</string>
+    <!-- Keep the app out of the Dock's force-quit list when no windows are open -->
+    <!-- LSUIElement is intentionally absent: we want both Dock icon and menu bar presence -->
+    <key>LSMinimumSystemVersion</key>
+    <string>14.0</string>
+    <!-- App Nap: also disabled programmatically via ProcessInfo activity token -->
+    <key>NSSupportsAutomaticGraphicsSwitching</key>
+    <true/>
+    <!-- Custom URL scheme for OAuth callback: aspect://oauth/callback -->
+    <key>CFBundleURLTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleURLName</key>
+            <string>com.aspect.app.oauth</string>
+            <key>CFBundleURLSchemes</key>
+            <array>
+                <string>aspect</string>
+            </array>
+        </dict>
+    </array>
+</dict>
+</plist>

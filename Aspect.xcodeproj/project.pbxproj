@@ -1,0 +1,540 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		00D05AB49AB3E37BCC1C6653 /* Date+Display.swift in Sources */ = {isa = PBXBuildFile; fileRef = 944C016B240E9E96AFC28CAE /* Date+Display.swift */; };
+		0392AB40F371CFED92EA9F82 /* LabelRule.swift in Sources */ = {isa = PBXBuildFile; fileRef = C222C2BA7BF2AFAF244E471A /* LabelRule.swift */; };
+		0640C5DA372159C563B56502 /* DailySummaryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC8E9636FF3533A9CA9CF387 /* DailySummaryView.swift */; };
+		0674B1015F2BA355C4BB5D5E /* CalendarAccount.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E4F56718D5C5B1A2F06AC6C /* CalendarAccount.swift */; };
+		082C1308CB6A5E6545B0087F /* WindowObserver.swift in Sources */ = {isa = PBXBuildFile; fileRef = B284E145D86D928FC7B430BD /* WindowObserver.swift */; };
+		0CE79ACE44CCBE76D86E560B /* MicrosoftGraphClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4033223CAD6A88D40BA2895E /* MicrosoftGraphClient.swift */; };
+		0DE9C0A2A69F5D0D7FEB96BE /* KeychainService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B996BD3BC72B1E5F54327E5A /* KeychainService.swift */; };
+		2293329C884EAAD4674EBFA3 /* ActivitySessionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 573F33A82ABDB70ECDDE7D38 /* ActivitySessionManager.swift */; };
+		22B0E82394F119D3A62AD525 /* SyncRule.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF394D2EA2D49C96CA1EECF3 /* SyncRule.swift */; };
+		24BF9124F29B82CD7F39C49A /* AspectApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5DA01770FE4B20B1182F3EC /* AspectApp.swift */; };
+		28B6D9473488CBAC6C598ADB /* OAuthCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 401BA4F560947C8DEC7255F5 /* OAuthCoordinator.swift */; };
+		383848401D44FB1E9FAB001A /* ActivityDashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C70FB40D3F4194981405566 /* ActivityDashboardView.swift */; };
+		3A99849DB499EE7CB7004231 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2CBECEB010EA28880FEED173 /* AppDelegate.swift */; };
+		45AD736AA03CF41656FA326C /* LabelConfigView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD6F71F59CBB4EF1E303FBD0 /* LabelConfigView.swift */; };
+		4C7D9A52C1363117928456F3 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D02CBB93D9045E17881BA99C /* OnboardingView.swift */; };
+		4EE298B4AFC0FC7BB8873566 /* SyncedEventRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E6B56B3A9545D549317FE7E /* SyncedEventRecord.swift */; };
+		501571FB3241123CEDCA5DC2 /* DailySummary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2786124C6EC0DB9FCEA354BE /* DailySummary.swift */; };
+		65A758D109F45E2EFC78F707 /* SyncAuditEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15576EFC4B8F1D1ABFA936A9 /* SyncAuditEntry.swift */; };
+		6925BA2613801CC73E27F643 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C80A7DE68A43FDAC27C02360 /* Assets.xcassets */; };
+		6C4EB0E35AE41D14EDC61A49 /* IdleDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DD2A2EEE72E2BB482BCD358 /* IdleDetector.swift */; };
+		6F197E686FA70F12579DC202 /* OAuthConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33C7E45AC067D6EBF7197C25 /* OAuthConfig.swift */; };
+		771E0D0C866C1EE0CDACB8DF /* DailySummaryGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 851C597686AC3C2333C11E02 /* DailySummaryGenerator.swift */; };
+		796B63AC80F0EC2EAA578734 /* GoogleCalendarClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 013066DC59FC7CC16D7553DC /* GoogleCalendarClient.swift */; };
+		7BAE48C5F18E63F8F17BC56E /* SyncScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C5FEC494BB705A9F39D396C /* SyncScheduler.swift */; };
+		870ED89C345A1AF168ED9014 /* SyncStatusView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 459C300574DCD4EAC9EF94A2 /* SyncStatusView.swift */; };
+		9BBB8CB2CABF3ED4B771FF1A /* ActivityCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00FBF61549827440D66EBBE8 /* ActivityCoordinator.swift */; };
+		9F1C954B4ADA151D310F83EA /* ActivitySession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F088E8C61B457526B5F9D67 /* ActivitySession.swift */; };
+		A07DB9BA2B60087A6FBDF324 /* SyncRulesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 196E52E6D93F56D9B8D161BF /* SyncRulesView.swift */; };
+		AE284E04EF07D35831B8CC7B /* LabelManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = DFD93977B28FDBAB83C84466 /* LabelManager.swift */; };
+		B3FFFC157CC4886A4CE97A30 /* CalendarEvent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8EA45090F5BC17B5F1E61E71 /* CalendarEvent.swift */; };
+		BEC5750D274EBBBA2C964308 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 327F63F75E1CF54C5BCCF6F2 /* ContentView.swift */; };
+		D7E1B23719F151BA8239210F /* EventFingerprinter.swift in Sources */ = {isa = PBXBuildFile; fileRef = F158267A39CEB7C58DF8F758 /* EventFingerprinter.swift */; };
+		E52C3EB7F833E25E31FADE0C /* CalendarEventListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F095FB859F0B1B2BDEB9688E /* CalendarEventListView.swift */; };
+		EDD20D2A5C20B4FE343F680B /* NetworkService.swift in Sources */ = {isa = PBXBuildFile; fileRef = EEF90FEFAD5AFB0EAEDD45D9 /* NetworkService.swift */; };
+		F20DC1743035A98834AC335B /* PermissionsManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF3A62FFBCAADF5BB233762B /* PermissionsManager.swift */; };
+		F32CF8831660E4068A3EB249 /* SyncEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E9DE160E7EB154328FF7DF0 /* SyncEngine.swift */; };
+		F49BBCB4C22DE41CD79C7E2C /* AccountListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69A93C7A321100BA6277CD27 /* AccountListView.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		00FBF61549827440D66EBBE8 /* ActivityCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityCoordinator.swift; sourceTree = "<group>"; };
+		013066DC59FC7CC16D7553DC /* GoogleCalendarClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoogleCalendarClient.swift; sourceTree = "<group>"; };
+		0E6B56B3A9545D549317FE7E /* SyncedEventRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncedEventRecord.swift; sourceTree = "<group>"; };
+		15576EFC4B8F1D1ABFA936A9 /* SyncAuditEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncAuditEntry.swift; sourceTree = "<group>"; };
+		196E52E6D93F56D9B8D161BF /* SyncRulesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncRulesView.swift; sourceTree = "<group>"; };
+		1C5FEC494BB705A9F39D396C /* SyncScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncScheduler.swift; sourceTree = "<group>"; };
+		1E9DE160E7EB154328FF7DF0 /* SyncEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncEngine.swift; sourceTree = "<group>"; };
+		2786124C6EC0DB9FCEA354BE /* DailySummary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailySummary.swift; sourceTree = "<group>"; };
+		2CBECEB010EA28880FEED173 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		327F63F75E1CF54C5BCCF6F2 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		33C7E45AC067D6EBF7197C25 /* OAuthConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OAuthConfig.swift; sourceTree = "<group>"; };
+		401BA4F560947C8DEC7255F5 /* OAuthCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OAuthCoordinator.swift; sourceTree = "<group>"; };
+		4033223CAD6A88D40BA2895E /* MicrosoftGraphClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicrosoftGraphClient.swift; sourceTree = "<group>"; };
+		459C300574DCD4EAC9EF94A2 /* SyncStatusView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncStatusView.swift; sourceTree = "<group>"; };
+		4E392ADB874728E8C424A584 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		4E4F56718D5C5B1A2F06AC6C /* CalendarAccount.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarAccount.swift; sourceTree = "<group>"; };
+		573F33A82ABDB70ECDDE7D38 /* ActivitySessionManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivitySessionManager.swift; sourceTree = "<group>"; };
+		69A93C7A321100BA6277CD27 /* AccountListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountListView.swift; sourceTree = "<group>"; };
+		71DEC63805EF035E8DD369D5 /* Aspect.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Aspect.entitlements; sourceTree = "<group>"; };
+		851C597686AC3C2333C11E02 /* DailySummaryGenerator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailySummaryGenerator.swift; sourceTree = "<group>"; };
+		8DD2A2EEE72E2BB482BCD358 /* IdleDetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IdleDetector.swift; sourceTree = "<group>"; };
+		8EA45090F5BC17B5F1E61E71 /* CalendarEvent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarEvent.swift; sourceTree = "<group>"; };
+		8F088E8C61B457526B5F9D67 /* ActivitySession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivitySession.swift; sourceTree = "<group>"; };
+		944C016B240E9E96AFC28CAE /* Date+Display.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Date+Display.swift"; sourceTree = "<group>"; };
+		9BEC70EC3F8ACB50A4A9818D /* Aspect.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Aspect.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		9C70FB40D3F4194981405566 /* ActivityDashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityDashboardView.swift; sourceTree = "<group>"; };
+		B284E145D86D928FC7B430BD /* WindowObserver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowObserver.swift; sourceTree = "<group>"; };
+		B996BD3BC72B1E5F54327E5A /* KeychainService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainService.swift; sourceTree = "<group>"; };
+		C222C2BA7BF2AFAF244E471A /* LabelRule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LabelRule.swift; sourceTree = "<group>"; };
+		C80A7DE68A43FDAC27C02360 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		CD6F71F59CBB4EF1E303FBD0 /* LabelConfigView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LabelConfigView.swift; sourceTree = "<group>"; };
+		CF3A62FFBCAADF5BB233762B /* PermissionsManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PermissionsManager.swift; sourceTree = "<group>"; };
+		D02CBB93D9045E17881BA99C /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
+		DC8E9636FF3533A9CA9CF387 /* DailySummaryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailySummaryView.swift; sourceTree = "<group>"; };
+		DFD93977B28FDBAB83C84466 /* LabelManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LabelManager.swift; sourceTree = "<group>"; };
+		E5DA01770FE4B20B1182F3EC /* AspectApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AspectApp.swift; sourceTree = "<group>"; };
+		EEF90FEFAD5AFB0EAEDD45D9 /* NetworkService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkService.swift; sourceTree = "<group>"; };
+		EF394D2EA2D49C96CA1EECF3 /* SyncRule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncRule.swift; sourceTree = "<group>"; };
+		F095FB859F0B1B2BDEB9688E /* CalendarEventListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarEventListView.swift; sourceTree = "<group>"; };
+		F158267A39CEB7C58DF8F758 /* EventFingerprinter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventFingerprinter.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		17D0B9271862437ED1EBB155 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				9BEC70EC3F8ACB50A4A9818D /* Aspect.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		1F43F6E01802AE3C1E80D04B /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				B996BD3BC72B1E5F54327E5A /* KeychainService.swift */,
+				EEF90FEFAD5AFB0EAEDD45D9 /* NetworkService.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		2D3CEBE3D461B423B012DA1C = {
+			isa = PBXGroup;
+			children = (
+				C7707F6A0E8D30DA86A7CED5 /* Aspect */,
+				17D0B9271862437ED1EBB155 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		6CDC47062A55B4AAE58563F5 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				9C70FB40D3F4194981405566 /* ActivityDashboardView.swift */,
+				327F63F75E1CF54C5BCCF6F2 /* ContentView.swift */,
+				DC8E9636FF3533A9CA9CF387 /* DailySummaryView.swift */,
+				CD6F71F59CBB4EF1E303FBD0 /* LabelConfigView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		7BF8A9F3D4FAFCF8CE695408 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				8F088E8C61B457526B5F9D67 /* ActivitySession.swift */,
+				4E4F56718D5C5B1A2F06AC6C /* CalendarAccount.swift */,
+				2786124C6EC0DB9FCEA354BE /* DailySummary.swift */,
+				C222C2BA7BF2AFAF244E471A /* LabelRule.swift */,
+				15576EFC4B8F1D1ABFA936A9 /* SyncAuditEntry.swift */,
+				0E6B56B3A9545D549317FE7E /* SyncedEventRecord.swift */,
+				EF394D2EA2D49C96CA1EECF3 /* SyncRule.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		AE11C022D274B8430EABE8B4 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				C80A7DE68A43FDAC27C02360 /* Assets.xcassets */,
+				4E392ADB874728E8C424A584 /* Info.plist */,
+				71DEC63805EF035E8DD369D5 /* Aspect.entitlements */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		AF10077CE3C796E64B420911 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				69A93C7A321100BA6277CD27 /* AccountListView.swift */,
+				F095FB859F0B1B2BDEB9688E /* CalendarEventListView.swift */,
+				D02CBB93D9045E17881BA99C /* OnboardingView.swift */,
+				196E52E6D93F56D9B8D161BF /* SyncRulesView.swift */,
+				459C300574DCD4EAC9EF94A2 /* SyncStatusView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		B3EE62441EF6EC46FB04AA5E /* ActivityTracker */ = {
+			isa = PBXGroup;
+			children = (
+				6CDC47062A55B4AAE58563F5 /* Views */,
+				00FBF61549827440D66EBBE8 /* ActivityCoordinator.swift */,
+				573F33A82ABDB70ECDDE7D38 /* ActivitySessionManager.swift */,
+				851C597686AC3C2333C11E02 /* DailySummaryGenerator.swift */,
+				8DD2A2EEE72E2BB482BCD358 /* IdleDetector.swift */,
+				DFD93977B28FDBAB83C84466 /* LabelManager.swift */,
+				B284E145D86D928FC7B430BD /* WindowObserver.swift */,
+			);
+			path = ActivityTracker;
+			sourceTree = "<group>";
+		};
+		C7707F6A0E8D30DA86A7CED5 /* Aspect */ = {
+			isa = PBXGroup;
+			children = (
+				B3EE62441EF6EC46FB04AA5E /* ActivityTracker */,
+				E3CD46EBBF15500ADF88CA08 /* App */,
+				FAB515A3084A38F225DB0137 /* CalendarSync */,
+				F75C5947609FE984C4B21CEB /* Extensions */,
+				7BF8A9F3D4FAFCF8CE695408 /* Models */,
+				AE11C022D274B8430EABE8B4 /* Resources */,
+				1F43F6E01802AE3C1E80D04B /* Services */,
+			);
+			path = MacDesktopHelper;
+			sourceTree = "<group>";
+		};
+		E3CD46EBBF15500ADF88CA08 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				2CBECEB010EA28880FEED173 /* AppDelegate.swift */,
+				E5DA01770FE4B20B1182F3EC /* AspectApp.swift */,
+				CF3A62FFBCAADF5BB233762B /* PermissionsManager.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		F75C5947609FE984C4B21CEB /* Extensions */ = {
+			isa = PBXGroup;
+			children = (
+				944C016B240E9E96AFC28CAE /* Date+Display.swift */,
+			);
+			path = Extensions;
+			sourceTree = "<group>";
+		};
+		FAB515A3084A38F225DB0137 /* CalendarSync */ = {
+			isa = PBXGroup;
+			children = (
+				AF10077CE3C796E64B420911 /* Views */,
+				8EA45090F5BC17B5F1E61E71 /* CalendarEvent.swift */,
+				F158267A39CEB7C58DF8F758 /* EventFingerprinter.swift */,
+				013066DC59FC7CC16D7553DC /* GoogleCalendarClient.swift */,
+				4033223CAD6A88D40BA2895E /* MicrosoftGraphClient.swift */,
+				33C7E45AC067D6EBF7197C25 /* OAuthConfig.swift */,
+				401BA4F560947C8DEC7255F5 /* OAuthCoordinator.swift */,
+				1E9DE160E7EB154328FF7DF0 /* SyncEngine.swift */,
+				1C5FEC494BB705A9F39D396C /* SyncScheduler.swift */,
+			);
+			path = CalendarSync;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		40ED6D68694DD825242205C1 /* Aspect */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5CE5182A0079261CCC6CA7C6 /* Build configuration list for PBXNativeTarget "Aspect" */;
+			buildPhases = (
+				375E358F41ED09BB2AEFE5A9 /* Sources */,
+				14411268394E0CEF0C89F61F /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Aspect;
+			packageProductDependencies = (
+			);
+			productName = Aspect;
+			productReference = 9BEC70EC3F8ACB50A4A9818D /* Aspect.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		DA5828F53D8E66AB80DA0B8D /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					40ED6D68694DD825242205C1 = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 88BC28677AD667023AB52604 /* Build configuration list for PBXProject "Aspect" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 2D3CEBE3D461B423B012DA1C;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 17D0B9271862437ED1EBB155 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				40ED6D68694DD825242205C1 /* Aspect */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		14411268394E0CEF0C89F61F /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6925BA2613801CC73E27F643 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		375E358F41ED09BB2AEFE5A9 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F49BBCB4C22DE41CD79C7E2C /* AccountListView.swift in Sources */,
+				9BBB8CB2CABF3ED4B771FF1A /* ActivityCoordinator.swift in Sources */,
+				383848401D44FB1E9FAB001A /* ActivityDashboardView.swift in Sources */,
+				9F1C954B4ADA151D310F83EA /* ActivitySession.swift in Sources */,
+				2293329C884EAAD4674EBFA3 /* ActivitySessionManager.swift in Sources */,
+				3A99849DB499EE7CB7004231 /* AppDelegate.swift in Sources */,
+				0674B1015F2BA355C4BB5D5E /* CalendarAccount.swift in Sources */,
+				B3FFFC157CC4886A4CE97A30 /* CalendarEvent.swift in Sources */,
+				E52C3EB7F833E25E31FADE0C /* CalendarEventListView.swift in Sources */,
+				BEC5750D274EBBBA2C964308 /* ContentView.swift in Sources */,
+				501571FB3241123CEDCA5DC2 /* DailySummary.swift in Sources */,
+				771E0D0C866C1EE0CDACB8DF /* DailySummaryGenerator.swift in Sources */,
+				0640C5DA372159C563B56502 /* DailySummaryView.swift in Sources */,
+				00D05AB49AB3E37BCC1C6653 /* Date+Display.swift in Sources */,
+				D7E1B23719F151BA8239210F /* EventFingerprinter.swift in Sources */,
+				796B63AC80F0EC2EAA578734 /* GoogleCalendarClient.swift in Sources */,
+				6C4EB0E35AE41D14EDC61A49 /* IdleDetector.swift in Sources */,
+				0DE9C0A2A69F5D0D7FEB96BE /* KeychainService.swift in Sources */,
+				45AD736AA03CF41656FA326C /* LabelConfigView.swift in Sources */,
+				AE284E04EF07D35831B8CC7B /* LabelManager.swift in Sources */,
+				0392AB40F371CFED92EA9F82 /* LabelRule.swift in Sources */,
+				24BF9124F29B82CD7F39C49A /* AspectApp.swift in Sources */,
+				0CE79ACE44CCBE76D86E560B /* MicrosoftGraphClient.swift in Sources */,
+				EDD20D2A5C20B4FE343F680B /* NetworkService.swift in Sources */,
+				6F197E686FA70F12579DC202 /* OAuthConfig.swift in Sources */,
+				28B6D9473488CBAC6C598ADB /* OAuthCoordinator.swift in Sources */,
+				4C7D9A52C1363117928456F3 /* OnboardingView.swift in Sources */,
+				F20DC1743035A98834AC335B /* PermissionsManager.swift in Sources */,
+				65A758D109F45E2EFC78F707 /* SyncAuditEntry.swift in Sources */,
+				F32CF8831660E4068A3EB249 /* SyncEngine.swift in Sources */,
+				22B0E82394F119D3A62AD525 /* SyncRule.swift in Sources */,
+				A07DB9BA2B60087A6FBDF324 /* SyncRulesView.swift in Sources */,
+				7BAE48C5F18E63F8F17BC56E /* SyncScheduler.swift in Sources */,
+				870ED89C345A1AF168ED9014 /* SyncStatusView.swift in Sources */,
+				4EE298B4AFC0FC7BB8873566 /* SyncedEventRecord.swift in Sources */,
+				082C1308CB6A5E6545B0087F /* WindowObserver.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		1F66720FF6F1C7E5787E9507 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = MacDesktopHelper/Resources/Aspect.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = MacDesktopHelper/Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				OTHER_SWIFT_FLAGS = "";
+				PRODUCT_BUNDLE_IDENTIFIER = com.aspect.app;
+				PRODUCT_NAME = Aspect;
+				SDKROOT = macosx;
+				SWIFT_STRICT_CONCURRENCY = complete;
+			};
+			name = Debug;
+		};
+		6A447575A6E38CC471D8B7AD /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				INFOPLIST_FILE = MacDesktopHelper/Resources/Info.plist;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.aspect.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		7AE34DF8624587E32DA99BAC /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				INFOPLIST_FILE = MacDesktopHelper/Resources/Info.plist;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.aspect.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		947F0537ACFBAE3F03E258AA /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = MacDesktopHelper/Resources/Aspect.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = MacDesktopHelper/Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				OTHER_SWIFT_FLAGS = "";
+				PRODUCT_BUNDLE_IDENTIFIER = com.aspect.app;
+				PRODUCT_NAME = Aspect;
+				SDKROOT = macosx;
+				SWIFT_STRICT_CONCURRENCY = complete;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		5CE5182A0079261CCC6CA7C6 /* Build configuration list for PBXNativeTarget "Aspect" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1F66720FF6F1C7E5787E9507 /* Debug */,
+				947F0537ACFBAE3F03E258AA /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		88BC28677AD667023AB52604 /* Build configuration list for PBXProject "Aspect" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7AE34DF8624587E32DA99BAC /* Debug */,
+				6A447575A6E38CC471D8B7AD /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = DA5828F53D8E66AB80DA0B8D /* Project object */;
+}

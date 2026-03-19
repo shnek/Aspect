@@ -1,0 +1,54 @@
+name: Aspect
+options:
+  bundleIdPrefix: com.aspect
+  deploymentTarget:
+    macOS: "14.0"
+  xcodeVersion: "16.0"
+  createIntermediateGroups: true
+  groupSortPosition: top
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    ENABLE_HARDENED_RUNTIME: YES
+    CODE_SIGN_STYLE: Automatic
+    MACOSX_DEPLOYMENT_TARGET: "14.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    PRODUCT_BUNDLE_IDENTIFIER: com.aspect.app
+    INFOPLIST_FILE: MacDesktopHelper/Resources/Info.plist
+    ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+    DEBUG_INFORMATION_FORMAT: dwarf-with-dsym
+
+targets:
+  Aspect:
+    type: application
+    platform: macOS
+    deploymentTarget: "14.0"
+    sources:
+      - path: MacDesktopHelper
+        excludes:
+          - "**/*.md"
+    resources:
+      - MacDesktopHelper/Resources/Assets.xcassets
+      - MacDesktopHelper/Resources/Info.plist
+    settings:
+      base:
+        PRODUCT_NAME: Aspect
+        PRODUCT_BUNDLE_IDENTIFIER: com.aspect.app
+        INFOPLIST_FILE: MacDesktopHelper/Resources/Info.plist
+        SWIFT_STRICT_CONCURRENCY: complete
+        OTHER_SWIFT_FLAGS: ""
+      Debug:
+        SWIFT_OPTIMIZATION_LEVEL: "-Onone"
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG
+      Release:
+        SWIFT_OPTIMIZATION_LEVEL: "-O"
+    entitlements:
+      path: MacDesktopHelper/Resources/Aspect.entitlements
+      properties:
+        com.apple.security.app-sandbox: false
+        com.apple.security.network.client: true
+        com.apple.security.personal-information.calendars: true
