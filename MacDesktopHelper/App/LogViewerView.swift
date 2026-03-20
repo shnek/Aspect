@@ -82,8 +82,8 @@ final class LogViewerViewModel {
         "LabelManager"
     ]
 
-    private static let pageSize = 500
-    private static let subsystem = "com.aspect.app"
+    private nonisolated static let pageSize = 500
+    private nonisolated static let subsystem = "com.aspect.app"
 
     // MARK: - Derived
 

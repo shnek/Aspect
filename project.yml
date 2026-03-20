@@ -22,11 +22,38 @@ settings:
     ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
     DEBUG_INFORMATION_FORMAT: dwarf-with-dsym
 
+schemes:
+  Aspect:
+    shared: true
+    build:
+      targets:
+        Aspect: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+    analyze:
+      config: Debug
+    profile:
+      config: Release
+    archive:
+      config: Release
+
 targets:
   Aspect:
     type: application
     platform: macOS
     deploymentTarget: "14.0"
+    configFiles:
+      Debug: Config/Secrets.xcconfig
+      Release: Config/Secrets.xcconfig
+    preBuildScripts:
+      - name: Generate Secrets xcconfig
+        script: |
+          "${SRCROOT}/scripts/generate-xcconfig.sh"
+        basedOnDependencyAnalysis: false
+        outputFiles:
+          - $(SRCROOT)/Config/Secrets.xcconfig
     sources:
       - path: MacDesktopHelper
         excludes:

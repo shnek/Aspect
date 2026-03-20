@@ -37,6 +37,11 @@
     <!-- App Nap: also disabled programmatically via ProcessInfo activity token -->
     <key>NSSupportsAutomaticGraphicsSwitching</key>
     <true/>
+    <!-- OAuth credentials injected via xcconfig / build settings -->
+    <key>GoogleClientID</key>
+    <string>$(GOOGLE_CLIENT_ID)</string>
+    <key>GoogleClientSecret</key>
+    <string>$(GOOGLE_CLIENT_SECRET)</string>
     <!-- Custom URL scheme for OAuth callback: aspect://oauth/callback -->
     <key>CFBundleURLTypes</key>
     <array>

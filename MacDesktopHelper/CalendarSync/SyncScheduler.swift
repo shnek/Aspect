@@ -1,5 +1,6 @@
 import Foundation
 import SwiftData
+import os
 
 // MARK: - SyncScheduler
 
@@ -36,6 +37,10 @@ final class SyncScheduler {
 
     private static let syncIntervalSeconds: Double = 15 * 60
     private static let maxHistoryCount = 10
+
+    // MARK: - Logging
+
+    private let logger = Logger(subsystem: "com.aspect.app", category: "SyncScheduler")
 
     // MARK: - Private
 
@@ -117,6 +122,8 @@ final class SyncScheduler {
         isSyncing = true
         syncError = nil
 
+        logger.info("Sync requested")
+
         let activity = ProcessInfo.processInfo.beginActivity(
             options: [.background, .idleSystemSleepDisabled],
             reason: "Aspect calendar sync"
@@ -130,9 +137,13 @@ final class SyncScheduler {
 
             if !result.errors.isEmpty {
                 syncError = "\(result.errors.count) error(s) during sync — check Sync Status for details."
+                logger.warning("Sync finished with \(result.errors.count) error(s)")
+            } else {
+                logger.info("Sync succeeded — \(result.eventsCreated) created, \(result.eventsUpdated) updated, \(result.eventsDeleted) deleted")
             }
         } catch {
             syncError = error.localizedDescription
+            logger.error("Sync failed: \(error.localizedDescription)")
         }
 
         ProcessInfo.processInfo.endActivity(activity)

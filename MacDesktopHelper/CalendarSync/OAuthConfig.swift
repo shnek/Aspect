@@ -17,12 +17,16 @@ enum OAuthConfiguration {
     // MARK: - Google
 
     /// OAuth 2.0 Client ID from Google Cloud Console.
-    /// Set via GOOGLE_CLIENT_ID environment variable or replace this placeholder.
-    static let googleClientID = ProcessInfo.processInfo.environment["GOOGLE_CLIENT_ID"] ?? ""
+    /// Injected at build time via Config/Secrets.xcconfig → Info.plist key `GoogleClientID`.
+    static let googleClientID: String = {
+        Bundle.main.infoDictionary?["GoogleClientID"] as? String ?? ""
+    }()
 
     /// OAuth 2.0 Client Secret from Google Cloud Console.
-    /// Set via GOOGLE_CLIENT_SECRET environment variable or replace this placeholder.
-    static let googleClientSecret = ProcessInfo.processInfo.environment["GOOGLE_CLIENT_SECRET"] ?? ""
+    /// Injected at build time via Config/Secrets.xcconfig → Info.plist key `GoogleClientSecret`.
+    static let googleClientSecret: String = {
+        Bundle.main.infoDictionary?["GoogleClientSecret"] as? String ?? ""
+    }()
 
     // MARK: - Microsoft
 

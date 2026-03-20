@@ -89,6 +89,7 @@
 		CC7891C14D66542F10842F31 /* LogViewerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogViewerView.swift; sourceTree = "<group>"; };
 		D14EB3A922A43BFC85916BC4 /* Aspect.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Aspect.entitlements; sourceTree = "<group>"; };
 		D707E475B129214943DD0825 /* DailySummaryGenerator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailySummaryGenerator.swift; sourceTree = "<group>"; };
+		DE98344620A582320CDA6B10 /* Secrets.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Secrets.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -202,6 +203,14 @@
 			path = CalendarSync;
 			sourceTree = "<group>";
 		};
+		B2D96B29A39BEE245E4311B6 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				DE98344620A582320CDA6B10 /* Secrets.xcconfig */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
 		D6D9BCBDD9D2A7910B663183 /* Products */ = {
 			isa = PBXGroup;
 			children = (
@@ -213,6 +222,7 @@
 		EE04C348B9F672B905F9B459 = {
 			isa = PBXGroup;
 			children = (
+				B2D96B29A39BEE245E4311B6 /* Config */,
 				4372006C00E0EF806D8C2404 /* MacDesktopHelper */,
 				D6D9BCBDD9D2A7910B663183 /* Products */,
 			);
@@ -234,6 +244,7 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 2C55F72E47A0D453DAB42C88 /* Build configuration list for PBXNativeTarget "Aspect" */;
 			buildPhases = (
+				0DB8EA23282EA04FCF42241C /* Generate Secrets xcconfig */,
 				BC19D33B37DC1EC0CC99FE67 /* Sources */,
 				4839D9CB515487CC4E8B3C18 /* Resources */,
 			);
@@ -258,7 +269,7 @@
 				LastUpgradeCheck = 1600;
 				TargetAttributes = {
 					03D83D307D0A983C38273FB6 = {
-						ProvisioningStyle = Manual;
+						ProvisioningStyle = Automatic;
 					};
 				};
 			};
@@ -291,6 +302,29 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		0DB8EA23282EA04FCF42241C /* Generate Secrets xcconfig */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Generate Secrets xcconfig";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(SRCROOT)/Config/Secrets.xcconfig",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${SRCROOT}/scripts/generate-xcconfig.sh\"\n";
+		};
+/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		BC19D33B37DC1EC0CC99FE67 /* Sources */ = {
@@ -375,8 +409,7 @@
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
-				CODE_SIGN_IDENTITY = "Aspect Development";
-				CODE_SIGN_STYLE = Manual;
+				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
 				CURRENT_PROJECT_VERSION = 1;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
@@ -448,8 +481,7 @@
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
-				CODE_SIGN_IDENTITY = "Aspect Development";
-				CODE_SIGN_STYLE = Manual;
+				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
 				CURRENT_PROJECT_VERSION = 1;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
@@ -481,11 +513,10 @@
 		};
 		CA7E38FE6B5ABB9E8D58566B /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = DE98344620A582320CDA6B10 /* Secrets.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = MacDesktopHelper/Resources/Aspect.entitlements;
-				CODE_SIGN_IDENTITY = "Aspect Development";
-				CODE_SIGN_STYLE = Manual;
 				COMBINE_HIDPI_IMAGES = YES;
 				INFOPLIST_FILE = MacDesktopHelper/Resources/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -503,11 +534,10 @@
 		};
 		E84A85BC56788C050A7DC92D /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = DE98344620A582320CDA6B10 /* Secrets.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = MacDesktopHelper/Resources/Aspect.entitlements;
-				CODE_SIGN_IDENTITY = "Aspect Development";
-				CODE_SIGN_STYLE = Manual;
 				COMBINE_HIDPI_IMAGES = YES;
 				INFOPLIST_FILE = MacDesktopHelper/Resources/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (

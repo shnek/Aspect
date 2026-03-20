@@ -24,6 +24,7 @@ KEY_FILE="${TMPDIR}/aspect.key"
 CERT_FILE="${TMPDIR}/aspect.crt"
 P12_FILE="${TMPDIR}/aspect.p12"
 OPENSSL_CNF="${TMPDIR}/openssl.cnf"
+P12_PASS="aspect-dev-tmp"
 
 # ---------------------------------------------------------------------------
 # Step 2 — Write an OpenSSL config with Code Signing EKU
@@ -58,14 +59,16 @@ openssl req -x509 -newkey rsa:2048 -keyout "${KEY_FILE}" \
 # ---------------------------------------------------------------------------
 openssl pkcs12 -export -out "${P12_FILE}" \
     -inkey "${KEY_FILE}" -in "${CERT_FILE}" \
-    -passout pass: -name "${CERT_NAME}"
+    -passout pass:${P12_PASS} -name "${CERT_NAME}" \
+    -certpbe PBE-SHA1-3DES -keypbe PBE-SHA1-3DES -macalg SHA1
+echo "  PKCS12 created: $(wc -c < "${P12_FILE}") bytes"
 
 # ---------------------------------------------------------------------------
 # Step 5 — Import into the login keychain
 # ---------------------------------------------------------------------------
 security import "${P12_FILE}" \
     -k ~/Library/Keychains/"${KEYCHAIN}" \
-    -P "" \
+    -P "${P12_PASS}" \
     -T /usr/bin/codesign \
     -T /usr/bin/security
 

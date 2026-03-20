@@ -1,5 +1,6 @@
 import Foundation
 import SwiftData
+import os
 
 // MARK: - SyncError
 
@@ -90,6 +91,10 @@ actor SyncEngine: ModelActor {
     let modelExecutor: any ModelExecutor
     let modelContainer: ModelContainer
 
+    // MARK: - Logging
+
+    private let logger = Logger(subsystem: "com.aspect.app", category: "SyncEngine")
+
     // MARK: - Dependencies
 
     private let googleClient: GoogleCalendarClient
@@ -141,6 +146,7 @@ actor SyncEngine: ModelActor {
             )
         )
         let effectiveRules = allEnabledRules.filter(\.isEffective)
+        logger.info("Starting sync cycle — \(accounts.count) account(s), \(effectiveRules.count) rule(s)")
 
         // ------------------------------------------------------------------
         // 2. Build in-memory lookup indexes
@@ -215,6 +221,24 @@ actor SyncEngine: ModelActor {
                 case .success(let pair): fetchOutcomes.append(pair)
                 case .failure(let err): syncErrors.append(err)
                 }
+            }
+        }
+
+        logger.info("Fetched events from \(fetchOutcomes.count)/\(snapshots.count) account(s)")
+
+        // Log fetch errors to the audit trail (fetch tasks only have snapshots,
+        // not CalendarAccount objects, so we insert SyncAuditEntry directly).
+        for error in syncErrors {
+            if case .fetchFailed(let accountID, let underlying) = error {
+                let name = snapshots.first(where: { $0.id == accountID })?.displayName ?? accountID.uuidString
+                logger.error("Fetch failed for \(name): \(underlying.localizedDescription)")
+                modelContext.insert(SyncAuditEntry(
+                    action: .error,
+                    sourceAccount: name,
+                    targetAccount: "—",
+                    eventSummary: "Event fetch",
+                    details: underlying.localizedDescription
+                ))
             }
         }
 
@@ -467,6 +491,8 @@ actor SyncEngine: ModelActor {
 
         try pruneAuditLog()
         try modelContext.save()
+
+        logger.info("Sync complete — \(created) created, \(updated) updated, \(deleted) deleted, \(syncErrors.count) error(s)")
 
         return SyncResult(
             eventsCreated: created,
