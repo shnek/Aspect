@@ -8,10 +8,10 @@ import Foundation
 ///   - Google: https://console.cloud.google.com/
 ///   - Microsoft: https://portal.azure.com/ (Azure AD / Entra ID)
 ///
-/// Google uses a loopback redirect URI (`http://127.0.0.1:<port>`) — no
-/// registration needed in the Google Cloud Console for Desktop app clients.
-/// Microsoft uses the custom URI scheme `aspect://oauth/callback`
-/// which must be registered in the Azure portal and Info.plist URL Types.
+/// Both providers use a loopback redirect URI (`http://127.0.0.1:<port>`).
+/// Google accepts any ephemeral port without prior registration for Desktop
+/// app clients. Microsoft requires `http://127.0.0.1` to be added under the
+/// "Mobile and desktop applications" platform in the Azure portal.
 enum OAuthConfiguration {
 
     // MARK: - Google
@@ -31,11 +31,11 @@ enum OAuthConfiguration {
     // MARK: - Microsoft
 
     /// Application (client) ID from Azure AD / Entra ID.
-    static let microsoftClientID = ""
+    static let microsoftClientID = "f552fa24-128f-48ce-8f65-d19fddb760c9"
 
     /// Tenant ID. Use "common" for multi-tenant apps or supply a specific
     /// tenant GUID / domain for single-tenant apps.
-    static let microsoftTenantID = "common"
+    static let microsoftTenantID = "952465bd-1acc-48d2-9059-8e3bd0b2dd96"
 
     /// OAuth 2.0 client secret from Azure AD / Entra ID.
     /// Leave empty if the app is registered as a public client in Azure
@@ -45,14 +45,12 @@ enum OAuthConfiguration {
 
     // MARK: - Shared
 
-    /// Custom URL scheme redirect URI used by Microsoft OAuth.
-    /// Must be registered in the Azure portal and declared in Info.plist URL Types.
-    static let redirectURI = "aspect://oauth/callback"
-
-    /// Loopback redirect URI for Google OAuth. Google's Desktop app policy
-    /// requires `http://127.0.0.1` (not `localhost`); any ephemeral port is
-    /// accepted without prior registration.
-    static func googleRedirectURI(port: UInt16) -> String {
+    /// Loopback redirect URI used by both Google and Microsoft OAuth flows.
+    /// Google's Desktop app policy requires `http://127.0.0.1` (not `localhost`);
+    /// any ephemeral port is accepted without prior Google registration.
+    /// Microsoft requires this URI to be registered in the Azure portal under
+    /// the "Mobile and desktop applications" platform.
+    static func loopbackRedirectURI(port: UInt16) -> String {
         "http://127.0.0.1:\(port)"
     }
 

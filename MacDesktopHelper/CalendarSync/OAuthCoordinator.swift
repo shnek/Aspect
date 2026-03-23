@@ -1,5 +1,4 @@
 import Foundation
-import AuthenticationServices
 import CryptoKit
 import Network
 import AppKit
@@ -131,12 +130,11 @@ private actor TokenRefreshActor {
 /// Graph: initial browser-based authorisation, token exchange, secure storage,
 /// and transparent refresh when an access token has expired.
 ///
-/// PKCE (S256) is applied to both flows. Access-token expiry is stored inside
+/// PKCE (S256) is applied to both flows. Both providers use a loopback HTTP
+/// server (`http://127.0.0.1:<ephemeral-port>`) as the redirect URI, avoiding
+/// `ASWebAuthenticationSession` entirely. Access-token expiry is stored inside
 /// the Keychain entry rather than UserDefaults so the two values remain
 /// atomically coupled.
-///
-/// Marked `@MainActor` because `ASWebAuthenticationSession` must be presented
-/// from the main thread and the coordinator is treated as UI-adjacent state.
 @MainActor
 @Observable
 final class OAuthCoordinator {
@@ -164,7 +162,7 @@ final class OAuthCoordinator {
         }
 
         let pkce = makePKCEPair()
-        let (code, loopbackRedirectURI) = try await presentGoogleBrowserFlow { redirectURI in
+        let (code, loopbackRedirectURI) = try await presentLoopbackBrowserFlow { redirectURI in
             self.googleAuthURL(clientID: clientID, pkce: pkce, redirectURI: redirectURI)
         }
 
@@ -184,22 +182,26 @@ final class OAuthCoordinator {
     /// Leave it empty when registered as a public client ("Allow public client
     /// flows" enabled in the Azure portal) — the secret is omitted from the
     /// token request in that case.
+    ///
+    /// Microsoft must be configured in the Azure portal to allow
+    /// `http://127.0.0.1` loopback redirect URIs under the "Mobile and desktop
+    /// applications" platform category.
     func authenticateMicrosoft(clientID: String, tenantID: String, clientSecret: String) async throws -> OAuthTokens {
         guard !clientID.isEmpty else {
             throw OAuthError.missingClientCredentials
         }
 
         let pkce = makePKCEPair()
-        let code = try await presentBrowserFlow(
-            authURL: microsoftAuthURL(clientID: clientID, tenantID: tenantID, pkce: pkce),
-            callbackScheme: "aspect"
-        )
+        let (code, loopbackRedirectURI) = try await presentLoopbackBrowserFlow { redirectURI in
+            self.microsoftAuthURL(clientID: clientID, tenantID: tenantID, pkce: pkce, redirectURI: redirectURI)
+        }
 
         return try await exchangeCodeForTokens(
             code: code,
             tokenURL: microsoftTokenURL(tenantID: tenantID),
             clientID: clientID,
             clientSecret: clientSecret.isEmpty ? nil : clientSecret,
+            redirectURI: loopbackRedirectURI,
             codeVerifier: pkce.verifier
         )
     }
@@ -354,14 +356,15 @@ final class OAuthCoordinator {
     // MARK: - Private: Browser Flow
 
     /// Starts a temporary loopback HTTP server on an ephemeral port, opens the
-    /// Google auth URL (built by `makeAuthURL` once the port is known) in the
-    /// default browser, waits for the OAuth callback, and returns the
-    /// authorization code together with the loopback redirect URI that was used.
+    /// auth URL (built by `makeAuthURL` once the port is known) in the default
+    /// browser, waits for the OAuth callback, and returns the authorization code
+    /// together with the loopback redirect URI that was used.
     ///
-    /// Google's Desktop app policy forbids custom URI schemes and requires
-    /// `http://127.0.0.1:<port>` redirect URIs. Any ephemeral port is accepted
-    /// without prior registration in Google Cloud Console.
-    private func presentGoogleBrowserFlow(
+    /// Both Google and Microsoft Desktop app flows require `http://127.0.0.1:<port>`
+    /// redirect URIs. Any ephemeral port is accepted by Google without prior
+    /// registration; Microsoft requires the loopback redirect URI to be added
+    /// under the "Mobile and desktop applications" platform in the Azure portal.
+    private func presentLoopbackBrowserFlow(
         makeAuthURL: @Sendable @escaping (String) -> URL
     ) async throws -> (code: String, redirectURI: String) {
         // Use a single continuation that is resumed exactly once. The
@@ -460,7 +463,7 @@ final class OAuthCoordinator {
                         }
                         // Store through the lock-protected property so
                         // newConnectionHandler reads a consistent value.
-                        state.capturedRedirectURI = OAuthConfiguration.googleRedirectURI(port: port)
+                        state.capturedRedirectURI = OAuthConfiguration.loopbackRedirectURI(port: port)
                         let authURL = makeAuthURL(state.capturedRedirectURI!)
                         // Open in the default browser — must hop to main thread
                         // because NSWorkspace is not actor-isolated here.
@@ -511,8 +514,7 @@ final class OAuthCoordinator {
                             return
                         }
 
-                        // Check for an OAuth error response from Google before
-                        // looking for a code (fix #4).
+                        // Check for an OAuth error response before looking for a code.
                         if let errorParam = components.queryItems?.first(where: { $0.name == "error" })?.value {
                             let errorDescription = components.queryItems?
                                 .first(where: { $0.name == "error_description" })?.value
@@ -564,45 +566,6 @@ final class OAuthCoordinator {
         }
     }
 
-    /// Presents an `ASWebAuthenticationSession` in ephemeral mode (no shared
-    /// cookie store) and returns the authorisation code from the callback URL.
-    private func presentBrowserFlow(authURL: URL, callbackScheme: String) async throws -> String {
-        try await withCheckedThrowingContinuation { continuation in
-            let session = ASWebAuthenticationSession(
-                url: authURL,
-                callbackURLScheme: callbackScheme
-            ) { callbackURL, error in
-                if let error {
-                    let asError = error as? ASWebAuthenticationSessionError
-                    if asError?.code == .canceledLogin {
-                        continuation.resume(throwing: OAuthError.userCancelled)
-                    } else {
-                        continuation.resume(throwing: error)
-                    }
-                    return
-                }
-
-                guard
-                    let callbackURL,
-                    let components = URLComponents(url: callbackURL, resolvingAgainstBaseURL: false),
-                    let code = components.queryItems?.first(where: { $0.name == "code" })?.value
-                else {
-                    continuation.resume(throwing: OAuthError.noAuthorizationCode)
-                    return
-                }
-
-                continuation.resume(returning: code)
-            }
-
-            session.presentationContextProvider = ASPresentationAnchorProvider.shared
-            // Ephemeral mode: no shared cookie/session state between OAuth flows.
-            // Each sign-in gets a clean browser context, preventing accidental
-            // account cross-contamination when adding multiple accounts.
-            session.prefersEphemeralWebBrowserSession = true
-            session.start()
-        }
-    }
-
     // MARK: - Private: Token Exchange
 
     private func exchangeCodeForTokens(
@@ -610,7 +573,7 @@ final class OAuthCoordinator {
         tokenURL: URL,
         clientID: String,
         clientSecret: String?,
-        redirectURI: String = OAuthConfiguration.redirectURI,
+        redirectURI: String,
         codeVerifier: String
     ) async throws -> OAuthTokens {
         var params: [String: String] = [
@@ -711,13 +674,13 @@ final class OAuthCoordinator {
         return components.url!
     }
 
-    private func microsoftAuthURL(clientID: String, tenantID: String, pkce: PKCEPair) -> URL {
+    nonisolated private func microsoftAuthURL(clientID: String, tenantID: String, pkce: PKCEPair, redirectURI: String) -> URL {
         var components = URLComponents(
             string: "https://login.microsoftonline.com/\(tenantID)/oauth2/v2.0/authorize"
         )!
         components.queryItems = [
             URLQueryItem(name: "client_id", value: clientID),
-            URLQueryItem(name: "redirect_uri", value: OAuthConfiguration.redirectURI),
+            URLQueryItem(name: "redirect_uri", value: redirectURI),
             URLQueryItem(name: "response_type", value: "code"),
             URLQueryItem(name: "scope", value: OAuthConfiguration.microsoftScopes.joined(separator: " ")),
             URLQueryItem(name: "response_mode", value: "query"),
@@ -782,19 +745,5 @@ private extension Data {
             .replacingOccurrences(of: "+", with: "-")
             .replacingOccurrences(of: "/", with: "_")
             .replacingOccurrences(of: "=", with: "")
-    }
-}
-
-// MARK: - ASPresentationAnchorProvider
-
-/// Provides the key window as the presentation anchor for
-/// `ASWebAuthenticationSession`. A singleton avoids needing to pass
-/// the coordinator as a delegate everywhere.
-private final class ASPresentationAnchorProvider: NSObject,
-                                                   ASWebAuthenticationPresentationContextProviding {
-    static let shared = ASPresentationAnchorProvider()
-
-    func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor {
-        NSApp.keyWindow ?? NSApp.windows.first ?? ASPresentationAnchor()
     }
 }
