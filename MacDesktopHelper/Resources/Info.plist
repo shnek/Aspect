@@ -42,6 +42,10 @@
     <string>$(GOOGLE_CLIENT_ID)</string>
     <key>GoogleClientSecret</key>
     <string>$(GOOGLE_CLIENT_SECRET)</string>
+    <key>MicrosoftClientID</key>
+    <string>$(MICROSOFT_CLIENT_ID)</string>
+    <key>MicrosoftTenantID</key>
+    <string>$(MICROSOFT_TENANT_ID)</string>
     <!-- Custom URL scheme for OAuth callback: aspect://oauth/callback -->
     <key>CFBundleURLTypes</key>
     <array>

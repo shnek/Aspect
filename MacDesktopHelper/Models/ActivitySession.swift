@@ -1,5 +1,6 @@
 import Foundation
 import SwiftData
+import os
 
 @Model
 final class ActivitySession {
@@ -54,9 +55,17 @@ final class ActivitySession {
     // MARK: - Mutations
 
     /// Closes an active session, recording `endTime` and storing `durationSeconds`.
+    /// If `date` is before `startTime`, it is clamped to `startTime` (duration = 0).
     func end(at date: Date = Date()) {
         guard endTime == nil else { return }
-        endTime = date
-        durationSeconds = date.timeIntervalSince(startTime)
+        if date < startTime {
+            let logger = Logger(subsystem: "com.aspect.app", category: "ActivitySession")
+            logger.warning(
+                "end(at:) called with date \(date) before startTime \(self.startTime) for session \(self.id) (\(self.appName)). Clamping to startTime."
+            )
+        }
+        let clampedDate = max(date, startTime)
+        endTime = clampedDate
+        durationSeconds = clampedDate.timeIntervalSince(startTime)
     }
 }

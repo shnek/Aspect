@@ -40,10 +40,13 @@ final class DailySummaryGenerator {
             throw DailySummaryError.invalidDate(date)
         }
 
-        // Fetch all completed sessions for this calendar day.
+        // Fetch all completed sessions that overlap this calendar day.
+        // A session overlaps if it starts before dayEnd AND ends after dayStart.
+        // This handles sessions that span midnight so their contribution is split
+        // correctly across both days.
         let sessionDescriptor = FetchDescriptor<ActivitySession>(
             predicate: #Predicate { session in
-                session.startTime >= dayStart && session.startTime < dayEnd
+                session.startTime < dayEnd && session.endTime != nil && session.endTime! > dayStart
             }
         )
         let sessions = try modelContext.fetch(sessionDescriptor)
@@ -55,9 +58,14 @@ final class DailySummaryGenerator {
 
         for session in sessions {
             // Skip in-flight sessions — they have no reliable duration yet.
-            guard session.endTime != nil else { continue }
+            guard let sessionEnd = session.endTime else { continue }
 
-            let duration = session.durationSeconds
+            // Clamp the session's interval to this day's boundaries so that a
+            // session spanning midnight only contributes the portion that falls
+            // within this day.
+            let clampedStart = max(session.startTime, dayStart)
+            let clampedEnd   = min(sessionEnd, dayEnd)
+            let duration = max(0, clampedEnd.timeIntervalSince(clampedStart))
             totalTrackedSeconds += duration
 
             if session.isIdle {

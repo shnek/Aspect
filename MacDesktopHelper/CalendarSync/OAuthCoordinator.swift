@@ -162,7 +162,9 @@ final class OAuthCoordinator {
         }
 
         let pkce = makePKCEPair()
-        let (code, loopbackRedirectURI) = try await presentLoopbackBrowserFlow { redirectURI in
+        let (code, loopbackRedirectURI) = try await presentLoopbackBrowserFlow(
+            redirectURIBuilder: OAuthConfiguration.googleRedirectURI(port:)
+        ) { redirectURI in
             self.googleAuthURL(clientID: clientID, pkce: pkce, redirectURI: redirectURI)
         }
 
@@ -184,7 +186,7 @@ final class OAuthCoordinator {
     /// token request in that case.
     ///
     /// Microsoft must be configured in the Azure portal to allow
-    /// `http://127.0.0.1` loopback redirect URIs under the "Mobile and desktop
+    /// `http://localhost` loopback redirect URIs under the "Mobile and desktop
     /// applications" platform category.
     func authenticateMicrosoft(clientID: String, tenantID: String, clientSecret: String) async throws -> OAuthTokens {
         guard !clientID.isEmpty else {
@@ -192,7 +194,9 @@ final class OAuthCoordinator {
         }
 
         let pkce = makePKCEPair()
-        let (code, loopbackRedirectURI) = try await presentLoopbackBrowserFlow { redirectURI in
+        let (code, loopbackRedirectURI) = try await presentLoopbackBrowserFlow(
+            redirectURIBuilder: OAuthConfiguration.microsoftRedirectURI(port:)
+        ) { redirectURI in
             self.microsoftAuthURL(clientID: clientID, tenantID: tenantID, pkce: pkce, redirectURI: redirectURI)
         }
 
@@ -360,11 +364,12 @@ final class OAuthCoordinator {
     /// browser, waits for the OAuth callback, and returns the authorization code
     /// together with the loopback redirect URI that was used.
     ///
-    /// Both Google and Microsoft Desktop app flows require `http://127.0.0.1:<port>`
-    /// redirect URIs. Any ephemeral port is accepted by Google without prior
-    /// registration; Microsoft requires the loopback redirect URI to be added
-    /// under the "Mobile and desktop applications" platform in the Azure portal.
+    /// The `redirectURIBuilder` closure maps the ephemeral port to the correct
+    /// scheme+host for each provider: Google requires `http://127.0.0.1:<port>`,
+    /// Microsoft requires `http://localhost:<port>`. The NWListener always binds
+    /// to `127.0.0.1`; both resolve to the same loopback interface.
     private func presentLoopbackBrowserFlow(
+        redirectURIBuilder: @Sendable @escaping (UInt16) -> String,
         makeAuthURL: @Sendable @escaping (String) -> URL
     ) async throws -> (code: String, redirectURI: String) {
         // Use a single continuation that is resumed exactly once. The
@@ -463,7 +468,7 @@ final class OAuthCoordinator {
                         }
                         // Store through the lock-protected property so
                         // newConnectionHandler reads a consistent value.
-                        state.capturedRedirectURI = OAuthConfiguration.loopbackRedirectURI(port: port)
+                        state.capturedRedirectURI = redirectURIBuilder(port)
                         let authURL = makeAuthURL(state.capturedRedirectURI!)
                         // Open in the default browser — must hop to main thread
                         // because NSWorkspace is not actor-isolated here.

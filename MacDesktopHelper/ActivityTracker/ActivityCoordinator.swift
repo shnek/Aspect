@@ -43,13 +43,13 @@ final class ActivityCoordinator {
     // MARK: - Private State
 
     @ObservationIgnored
-    nonisolated(unsafe) private var observationTask: Task<Void, Never>?
+    private var observationTask: Task<Void, Never>?
     @ObservationIgnored
-    nonisolated(unsafe) private var idleObservationTask: Task<Void, Never>?
+    private var idleObservationTask: Task<Void, Never>?
     @ObservationIgnored
-    nonisolated(unsafe) private var summaryTask: Task<Void, Never>?
+    private var summaryTask: Task<Void, Never>?
     @ObservationIgnored
-    nonisolated(unsafe) private var becameActiveObserver: (any NSObjectProtocol)?
+    private var becameActiveObserver: (any NSObjectProtocol)?
 
     private let logger = Logger(subsystem: "com.aspect.app", category: "ActivityCoordinator")
 
@@ -73,16 +73,14 @@ final class ActivityCoordinator {
     // MARK: - Lifecycle
 
     deinit {
-        // Tasks are Sendable; safe to cancel from deinit.
+        // Tasks are Sendable; safe to cancel from any context.
         observationTask?.cancel()
         idleObservationTask?.cancel()
         summaryTask?.cancel()
-        // NotificationCenter observer is removed in stopTracking(); if the
-        // object is released without stopTracking() being called, remove here.
-        // becameActiveObserver holds AnyObject — removal is not @MainActor-isolated.
-        if let token = becameActiveObserver {
-            NotificationCenter.default.removeObserver(token)
-        }
+        // becameActiveObserver is @MainActor-isolated and cannot be safely accessed
+        // from deinit in Swift 6. Callers must invoke stopTracking() before releasing
+        // this object to deregister the notification observer. Any observer that leaks
+        // is harmless: the closure captures [weak self] and becomes a no-op after dealloc.
     }
 
     // MARK: - Public API

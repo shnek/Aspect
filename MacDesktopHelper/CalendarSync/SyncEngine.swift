@@ -256,9 +256,14 @@ actor SyncEngine: ModelActor {
         }
 
         // Build set of returned event IDs per account — used for deletion detection.
+        // Cancelled events are excluded from the returned set so that downstream
+        // deletion logic treats them as removed, deleting any previously-synced
+        // copies on target calendars.
         var returnedEventIDsByAccount: [UUID: Set<String>] = [:]
         for (snapshot, result) in fetchOutcomes {
-            returnedEventIDsByAccount[snapshot.id] = Set(result.events.map(\.id))
+            returnedEventIDsByAccount[snapshot.id] = Set(
+                result.events.filter { $0.status != .cancelled }.map(\.id)
+            )
         }
 
         // ------------------------------------------------------------------
@@ -477,11 +482,20 @@ actor SyncEngine: ModelActor {
                         eventSummary: record.originEventID,
                         details: error.localizedDescription
                     ))
+                    record.deletionAttempts += 1
+                    let maxDeletionAttempts = 5
+                    if record.deletionAttempts >= maxDeletionAttempts {
+                        logger.warning(
+                            "Discarding SyncedEventRecord \(record.id) after \(record.deletionAttempts) failed deletion attempts (targetEventID: \(record.targetEventID)). Last error: \(error.localizedDescription)"
+                        )
+                        modelContext.delete(record)
+                    } else {
+                        // Do not delete the record — retry on the next sync cycle.
+                    }
+                    continue
                 }
             }
 
-            // Remove the record regardless of API result to prevent infinite
-            // deletion retries on subsequent sync cycles.
             modelContext.delete(record)
         }
 

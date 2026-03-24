@@ -28,10 +28,18 @@ schemes:
     build:
       targets:
         Aspect: all
+        AspectTests: [test]
+        AspectUITests: [test]
     run:
       config: Debug
     test:
       config: Debug
+      targets:
+        - name: AspectTests
+          parallelizable: true
+          randomExecutionOrder: true
+        - name: AspectUITests
+          parallelizable: false
     analyze:
       config: Debug
     profile:
@@ -79,3 +87,42 @@ targets:
         com.apple.security.app-sandbox: false
         com.apple.security.network.client: true
         com.apple.security.personal-information.calendars: true
+
+  AspectTests:
+    type: bundle.unit-test
+    platform: macOS
+    deploymentTarget: "14.0"
+    sources:
+      - path: AspectTests
+        excludes:
+          - "**/*.md"
+    dependencies:
+      - target: Aspect
+    settings:
+      base:
+        SWIFT_VERSION: "6.0"
+        SWIFT_STRICT_CONCURRENCY: complete
+        PRODUCT_BUNDLE_IDENTIFIER: com.aspect.app.tests
+        MACOSX_DEPLOYMENT_TARGET: "14.0"
+      Debug:
+        SWIFT_OPTIMIZATION_LEVEL: "-Onone"
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG
+
+  AspectUITests:
+    type: bundle.ui-testing
+    platform: macOS
+    deploymentTarget: "14.0"
+    sources:
+      - path: AspectUITests
+        excludes:
+          - "**/*.md"
+    dependencies:
+      - target: Aspect
+    settings:
+      base:
+        SWIFT_VERSION: "6.0"
+        PRODUCT_BUNDLE_IDENTIFIER: com.aspect.app.uitests
+        MACOSX_DEPLOYMENT_TARGET: "14.0"
+      Debug:
+        SWIFT_OPTIMIZATION_LEVEL: "-Onone"
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG

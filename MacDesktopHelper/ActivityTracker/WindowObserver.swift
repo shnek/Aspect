@@ -37,9 +37,9 @@ final class WindowObserver {
     // MARK: - Private State
 
     @ObservationIgnored
-    nonisolated(unsafe) private var activationObserver: (any NSObjectProtocol)?
+    private var activationObserver: (any NSObjectProtocol)?
     @ObservationIgnored
-    nonisolated(unsafe) private var pollTask: Task<Void, Never>?
+    private var pollTask: Task<Void, Never>?
 
     /// How often (in seconds) the window title is re-read within the same app.
     private let pollInterval: TimeInterval = 2

@@ -19,6 +19,9 @@ final class SyncedEventRecord {
     /// SHA-256 (or similar) hash of the key event fields used to detect changes
     /// without fetching full event bodies.
     var eventFingerprint: String
+    /// Number of consecutive failed deletion attempts. Used to discard stale
+    /// records that can never be deleted (e.g. event already removed on the provider).
+    var deletionAttempts: Int
     /// Unique key preventing duplicate records for the same origin -> target pair.
     /// Format: "\(originAccountID):\(originEventID):\(targetAccountID)"
     @Attribute(.unique) var compositeKey: String
@@ -32,7 +35,8 @@ final class SyncedEventRecord {
         targetAccountID: UUID,
         targetEventID: String,
         lastModified: Date = Date(),
-        eventFingerprint: String
+        eventFingerprint: String,
+        deletionAttempts: Int = 0
     ) {
         self.id = id
         self.originAccountID = originAccountID
@@ -41,6 +45,7 @@ final class SyncedEventRecord {
         self.targetEventID = targetEventID
         self.lastModified = lastModified
         self.eventFingerprint = eventFingerprint
+        self.deletionAttempts = deletionAttempts
         self.compositeKey = "\(originAccountID):\(originEventID):\(targetAccountID)"
     }
 

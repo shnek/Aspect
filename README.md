@@ -68,7 +68,41 @@ GOOGLE_CLIENT_SECRET=your-client-secret
 
 ### Microsoft OAuth
 
-Microsoft credentials are not currently wired through the xcconfig pipeline. To enable Microsoft calendar sync, fill in `microsoftClientID`, `microsoftTenantID`, and `microsoftClientSecret` directly in `MacDesktopHelper/CalendarSync/OAuthConfig.swift`. Microsoft OAuth uses the custom URI scheme `aspect://oauth/callback`. This is optional — Google Calendar works without it.
+1. Go to [Azure Portal](https://portal.azure.com/) → **App registrations** → **New registration**.
+2. Set a name (e.g. "Aspect") and choose **Accounts in this organizational directory only** (single tenant) or **any organizational directory** depending on your needs.
+3. Under **Authentication** → **Add a platform** → **Mobile and desktop applications**, add the redirect URI: `aspect://oauth/callback`
+4. Copy the **Application (client) ID** from the app's **Overview** page — this is your `MICROSOFT_CLIENT_ID`.
+5. Copy the **Directory (tenant) ID** from the same page — this is your `MICROSOFT_TENANT_ID`.
+6. Under **API permissions**, add **Microsoft Graph** → **Delegated permissions**: `Calendars.ReadWrite` and `User.Read`.
+7. Add your credentials to `scripts/.env`:
+
+```bash
+MICROSOFT_CLIENT_ID=your-application-client-id
+MICROSOFT_TENANT_ID=your-directory-tenant-id
+```
+
+8. The build script picks these up automatically alongside the Google credentials.
+
+This is optional — Google Calendar works without it.
+
+## Testing
+
+Run the full test suite with `Cmd+U` in Xcode, or from the command line:
+
+```bash
+xcodebuild test -scheme Aspect -destination 'platform=macOS'
+```
+
+The test suite covers:
+
+- **Models** — `ActivitySession`, `LabelRule`, `DailySummary`, `SyncRule`, `CalendarAccount`, `SyncedEventRecord`, `SyncAuditEntry`
+- **Activity Tracking** — `LabelManager`, `WindowObserver`, `IdleDetector`, `DailySummaryGenerator`
+- **Calendar Sync** — `EventFingerprinter`, `OAuthCoordinator`
+- **Services** — `NetworkService`, `KeychainService`
+- **Extensions** — `Date+Display`
+- **UI Tests** — Basic app launch and navigation
+
+Tests use an in-memory SwiftData container (`TestContainer`) and mock networking (`MockURLProtocol`) — no real API calls or credentials required.
 
 ## Setup
 

@@ -1,4 +1,5 @@
 import Foundation
+import os
 
 // MARK: - CalendarClientError
 
@@ -41,6 +42,10 @@ enum CalendarClientError: LocalizedError {
 /// - On HTTP 429, throws `CalendarClientError.rateLimited` with the
 ///   `Retry-After` value from the response header when present.
 actor GoogleCalendarClient {
+
+    // MARK: - Logging
+
+    private let logger = Logger(subsystem: "com.aspect.app", category: "GoogleCalendarClient")
 
     // MARK: - Dependencies
 
@@ -116,13 +121,15 @@ actor GoogleCalendarClient {
             return try await fetchEventsRequest(
                 calendarId: snapshot.calendarId,
                 syncToken: snapshot.syncToken,
-                accessToken: token
+                accessToken: token,
+                snapshot: snapshot
             )
         } catch CalendarClientError.syncTokenExpired {
             return try await fetchEventsRequest(
                 calendarId: snapshot.calendarId,
                 syncToken: nil,
-                accessToken: token
+                accessToken: token,
+                snapshot: snapshot
             )
         }
     }
@@ -147,7 +154,7 @@ actor GoogleCalendarClient {
             body: body
         )
 
-        let data = try await performRequest(request)
+        let data = try await performRequest(request, refreshingTokenFor: account)
         guard
             let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
             let id = json["id"] as? String
@@ -183,7 +190,7 @@ actor GoogleCalendarClient {
             body: body
         )
 
-        _ = try await performRequest(request)
+        _ = try await performRequest(request, refreshingTokenFor: account)
     }
 
     /// Deletes an event from the account's selected calendar.
@@ -202,7 +209,7 @@ actor GoogleCalendarClient {
         request.httpMethod = "DELETE"
 
         // DELETE returns 204 No Content; performRequest handles empty bodies.
-        _ = try await performRequest(request)
+        _ = try await performRequest(request, refreshingTokenFor: account)
     }
 
     /// Fetches the list of calendars available on this Google account.
@@ -211,7 +218,7 @@ actor GoogleCalendarClient {
             throw CalendarClientError.invalidURL
         }
         let request = NetworkService.authenticatedRequest(url: url, accessToken: accessToken)
-        let data = try await performRequest(request)
+        let data = try await performRequest(request, refreshingTokenFor: nil)
         guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
             return []
         }
@@ -226,18 +233,46 @@ actor GoogleCalendarClient {
 
     // MARK: - Private: Core Request
 
-    /// Executes `request`, maps HTTP status codes to `CalendarClientError`,
-    /// and returns the raw response body.
+    /// Executes `request` with retry logic for transient errors (429, 5xx),
+    /// maps HTTP status codes to `CalendarClientError`, and returns the body.
     ///
-    /// `NetworkService.requestData` throws `NetworkError` for all non-2xx
-    /// responses before returning, so we catch and re-map to the client-scoped
-    /// error type. HTTP 410 (sync token expired) is caught specifically.
-    private func performRequest(_ request: URLRequest) async throws -> Data {
+    /// On HTTP 401, `snapshot` is used to refresh the access token and the
+    /// request is rebuilt with the new token and retried once (Fix 8).
+    private func performRequest(
+        _ request: URLRequest,
+        refreshingTokenFor snapshot: AccountSnapshot? = nil
+    ) async throws -> Data {
         do {
-            let (data, _) = try await networkService.requestData(request)
+            let (data, _) = try await networkService.requestWithRetry(request)
             return data
         } catch NetworkError.unauthorized {
-            throw CalendarClientError.unauthorized
+            // Fix 8: attempt a transparent token refresh and retry once.
+            guard let snapshot else {
+                throw CalendarClientError.unauthorized
+            }
+            let freshToken = try await oauthCoordinator.refreshGoogleToken(
+                forAccount: snapshot.id,
+                clientID: oauthConfig.googleClientID,
+                clientSecret: oauthConfig.googleClientSecret
+            )
+            // Rebuild the request with the refreshed token.
+            var retryRequest = request
+            retryRequest.setValue("Bearer \(freshToken)", forHTTPHeaderField: "Authorization")
+            do {
+                let (data, _) = try await networkService.requestWithRetry(retryRequest)
+                return data
+            } catch NetworkError.unauthorized {
+                throw CalendarClientError.unauthorized
+            } catch NetworkError.rateLimited(let retryAfter) {
+                throw CalendarClientError.rateLimited(retryAfter: retryAfter)
+            } catch NetworkError.clientError(let code) where code == 410 {
+                throw CalendarClientError.syncTokenExpired
+            } catch let networkErr as NetworkError {
+                throw CalendarClientError.httpError(
+                    statusCode: extractStatusCode(from: networkErr),
+                    body: networkErr.localizedDescription
+                )
+            }
         } catch NetworkError.rateLimited(let retryAfter) {
             throw CalendarClientError.rateLimited(retryAfter: retryAfter)
         } catch NetworkError.clientError(let code) where code == 410 {
@@ -265,10 +300,19 @@ actor GoogleCalendarClient {
         accessToken: String,
         syncToken: String?
     ) async throws -> CalendarFetchResult {
-        try await fetchEventsRequest(
+        let snapshot = AccountSnapshot(
+            id: account.id,
+            provider: account.provider,
+            syncToken: account.syncToken,
+            displayName: account.displayName,
+            emailAddress: account.emailAddress,
+            calendarId: account.calendarId
+        )
+        return try await fetchEventsRequest(
             calendarId: account.calendarId,
             syncToken: syncToken,
-            accessToken: accessToken
+            accessToken: accessToken,
+            snapshot: snapshot
         )
     }
 
@@ -276,7 +320,8 @@ actor GoogleCalendarClient {
         calendarId: String,
         syncToken: String?,
         accessToken: String,
-        isIncremental: Bool? = nil
+        isIncremental: Bool? = nil,
+        snapshot: AccountSnapshot? = nil
     ) async throws -> CalendarFetchResult {
         let incremental = isIncremental ?? (syncToken != nil)
         let firstURL = try buildListURL(calendarId: calendarId, syncToken: syncToken)
@@ -284,7 +329,8 @@ actor GoogleCalendarClient {
             calendarId: calendarId,
             startURL: firstURL,
             accessToken: accessToken,
-            isIncremental: incremental
+            isIncremental: incremental,
+            snapshot: snapshot
         )
     }
 
@@ -294,7 +340,8 @@ actor GoogleCalendarClient {
         calendarId: String,
         startURL: URL,
         accessToken: String,
-        isIncremental: Bool = false
+        isIncremental: Bool = false,
+        snapshot: AccountSnapshot? = nil
     ) async throws -> CalendarFetchResult {
         var allEvents: [CalendarEvent] = []
         var currentURL: URL = startURL
@@ -302,7 +349,7 @@ actor GoogleCalendarClient {
 
         while true {
             let request = NetworkService.authenticatedRequest(url: currentURL, accessToken: accessToken)
-            let data = try await performRequest(request)
+            let data = try await performRequest(request, refreshingTokenFor: snapshot)
             let page = try parseListResponse(data: data, calendarId: calendarId)
 
             allEvents.append(contentsOf: page.events)
@@ -422,14 +469,30 @@ actor GoogleCalendarClient {
         let endDate: Date
 
         if isAllDay {
-            startDate = parseBareDate(start["date"] as? String) ?? Date()
-            endDate   = parseBareDate(end["date"]   as? String) ?? Date()
+            guard let sd = parseBareDate(start["date"] as? String),
+                  let ed = parseBareDate(end["date"]   as? String) else {
+                logger.warning("Skipping Google event \(id): could not parse all-day date fields")
+                return nil
+            }
+            startDate = sd
+            endDate   = ed
         } else {
-            startDate = parseRFC3339(start["dateTime"] as? String) ?? Date()
-            endDate   = parseRFC3339(end["dateTime"]   as? String) ?? Date()
+            guard let sd = parseRFC3339(start["dateTime"] as? String),
+                  let ed = parseRFC3339(end["dateTime"]   as? String) else {
+                logger.warning("Skipping Google event \(id): could not parse dateTime fields")
+                return nil
+            }
+            startDate = sd
+            endDate   = ed
         }
 
-        let lastModified = parseRFC3339(item["updated"] as? String) ?? Date()
+        let lastModified: Date
+        if let parsed = parseRFC3339(item["updated"] as? String) {
+            lastModified = parsed
+        } else {
+            logger.warning("Google event \(id): missing or unparseable 'updated' field, using current time")
+            lastModified = Date()
+        }
 
         // Status
         let rawStatus = item["status"] as? String ?? "confirmed"

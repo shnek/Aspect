@@ -21,6 +21,34 @@
                ReferencedContainer = "container:Aspect.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
+         <BuildActionEntry
+            buildForTesting = "YES"
+            buildForRunning = "NO"
+            buildForProfiling = "NO"
+            buildForArchiving = "NO"
+            buildForAnalyzing = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "44803508EE57004FE7A40FFD"
+               BuildableName = "AspectTests.xctest"
+               BlueprintName = "AspectTests"
+               ReferencedContainer = "container:Aspect.xcodeproj">
+            </BuildableReference>
+         </BuildActionEntry>
+         <BuildActionEntry
+            buildForTesting = "YES"
+            buildForRunning = "NO"
+            buildForProfiling = "NO"
+            buildForArchiving = "NO"
+            buildForAnalyzing = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "A0BC58F0DD697967868AAF6E"
+               BuildableName = "AspectUITests.xctest"
+               BlueprintName = "AspectUITests"
+               ReferencedContainer = "container:Aspect.xcodeproj">
+            </BuildableReference>
+         </BuildActionEntry>
       </BuildActionEntries>
    </BuildAction>
    <TestAction
@@ -39,6 +67,29 @@
          </BuildableReference>
       </MacroExpansion>
       <Testables>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "YES"
+            testExecutionOrdering = "random">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "44803508EE57004FE7A40FFD"
+               BuildableName = "AspectTests.xctest"
+               BlueprintName = "AspectTests"
+               ReferencedContainer = "container:Aspect.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "A0BC58F0DD697967868AAF6E"
+               BuildableName = "AspectUITests.xctest"
+               BlueprintName = "AspectUITests"
+               ReferencedContainer = "container:Aspect.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
       </Testables>
       <CommandLineArguments>
       </CommandLineArguments>

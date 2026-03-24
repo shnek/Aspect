@@ -37,7 +37,7 @@ final class IdleDetector {
     // MARK: - Private State
 
     @ObservationIgnored
-    nonisolated(unsafe) private var pollTask: Task<Void, Never>?
+    private var pollTask: Task<Void, Never>?
 
     /// How often (in seconds) idle state is re-evaluated.
     private let pollInterval: TimeInterval = 30
@@ -45,6 +45,9 @@ final class IdleDetector {
     // MARK: - Lifecycle
 
     deinit {
+        // pollTask is a Task<Void, Never>; Task.cancel() is safe to call from any
+        // context (Task is Sendable). @MainActor-isolated stored properties must not
+        // be accessed from deinit in Swift 6 — pollTask cancel is the only cleanup needed.
         pollTask?.cancel()
     }
 

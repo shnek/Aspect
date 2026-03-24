@@ -1,4 +1,5 @@
 import Foundation
+import os
 
 // MARK: - MicrosoftGraphClient
 
@@ -14,6 +15,10 @@ import Foundation
 /// returns a 410 on the delta URL itself, which is handled the same way as
 /// Google's syncToken expiry.
 actor MicrosoftGraphClient {
+
+    // MARK: - Logging
+
+    private let logger = Logger(subsystem: "com.aspect.app", category: "MicrosoftGraphClient")
 
     // MARK: - Dependencies
 
@@ -68,7 +73,8 @@ actor MicrosoftGraphClient {
                 return try await fetchAllPages(
                     startURL: deltaURL,
                     accessToken: token,
-                    isIncremental: true
+                    isIncremental: true,
+                    snapshot: snapshot
                 )
             } catch CalendarClientError.syncTokenExpired {
                 // Delta link expired — fall through to a full sync.
@@ -80,7 +86,8 @@ actor MicrosoftGraphClient {
         return try await fetchAllPages(
             startURL: initialURL,
             accessToken: token,
-            isIncremental: false
+            isIncremental: false,
+            snapshot: snapshot
         )
     }
 
@@ -99,7 +106,8 @@ actor MicrosoftGraphClient {
                 return try await fetchAllPages(
                     startURL: deltaURL,
                     accessToken: token,
-                    isIncremental: true
+                    isIncremental: true,
+                    snapshot: snapshot
                 )
             } catch CalendarClientError.syncTokenExpired {
                 // Delta link expired — fall through to a full sync.
@@ -110,7 +118,8 @@ actor MicrosoftGraphClient {
         return try await fetchAllPages(
             startURL: initialURL,
             accessToken: token,
-            isIncremental: false
+            isIncremental: false,
+            snapshot: snapshot
         )
     }
 
@@ -136,7 +145,7 @@ actor MicrosoftGraphClient {
             body: body
         )
 
-        let data = try await performRequest(request)
+        let data = try await performRequest(request, refreshingTokenFor: account)
         guard
             let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
             let id = json["id"] as? String
@@ -174,7 +183,7 @@ actor MicrosoftGraphClient {
             body: body
         )
 
-        _ = try await performRequest(request)
+        _ = try await performRequest(request, refreshingTokenFor: account)
     }
 
     /// Deletes an event from the user's default calendar.
@@ -192,7 +201,7 @@ actor MicrosoftGraphClient {
         var request = NetworkService.authenticatedRequest(url: url, accessToken: token)
         request.httpMethod = "DELETE"
 
-        _ = try await performRequest(request)
+        _ = try await performRequest(request, refreshingTokenFor: account)
     }
 
     // MARK: - Private: Pagination
@@ -202,7 +211,8 @@ actor MicrosoftGraphClient {
     private func fetchAllPages(
         startURL: URL,
         accessToken: String,
-        isIncremental: Bool = false
+        isIncremental: Bool = false,
+        snapshot: AccountSnapshot? = nil
     ) async throws -> CalendarFetchResult {
         var allEvents: [CalendarEvent] = []
         var currentURL: URL = startURL
@@ -213,7 +223,7 @@ actor MicrosoftGraphClient {
                 url: currentURL,
                 accessToken: accessToken
             )
-            let data = try await performRequest(request)
+            let data = try await performRequest(request, refreshingTokenFor: snapshot)
 
             guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
                 throw CalendarClientError.decodingError(
@@ -255,14 +265,41 @@ actor MicrosoftGraphClient {
 
     // MARK: - Private: Core Request
 
-    private func performRequest(_ request: URLRequest) async throws -> Data {
+    private func performRequest(
+        _ request: URLRequest,
+        refreshingTokenFor snapshot: AccountSnapshot? = nil
+    ) async throws -> Data {
         do {
-            let (data, _) = try await networkService.requestData(request)
-            // NetworkService.validate() only throws on non-2xx, so a 200–299 response
-            // lands here. 410 is caught below as NetworkError.clientError(410).
+            let (data, _) = try await networkService.requestWithRetry(request)
             return data
         } catch NetworkError.unauthorized {
-            throw CalendarClientError.unauthorized
+            // Fix 8: attempt a transparent token refresh and retry once.
+            guard let snapshot else {
+                throw CalendarClientError.unauthorized
+            }
+            let freshToken = try await oauthCoordinator.refreshMicrosoftToken(
+                forAccount: snapshot.id,
+                clientID: oauthConfig.microsoftClientID,
+                tenantID: oauthConfig.microsoftTenantID,
+                clientSecret: oauthConfig.microsoftClientSecret
+            )
+            var retryRequest = request
+            retryRequest.setValue("Bearer \(freshToken)", forHTTPHeaderField: "Authorization")
+            do {
+                let (data, _) = try await networkService.requestWithRetry(retryRequest)
+                return data
+            } catch NetworkError.unauthorized {
+                throw CalendarClientError.unauthorized
+            } catch NetworkError.rateLimited(let retryAfter) {
+                throw CalendarClientError.rateLimited(retryAfter: retryAfter)
+            } catch NetworkError.clientError(let code) where code == 410 {
+                throw CalendarClientError.syncTokenExpired
+            } catch let networkErr as NetworkError {
+                throw CalendarClientError.httpError(
+                    statusCode: extractStatusCode(from: networkErr),
+                    body: networkErr.localizedDescription
+                )
+            }
         } catch NetworkError.rateLimited(let retryAfter) {
             throw CalendarClientError.rateLimited(retryAfter: retryAfter)
         } catch NetworkError.clientError(let code) where code == 410 {
@@ -326,16 +363,22 @@ actor MicrosoftGraphClient {
         let startDate: Date
         let endDate: Date
 
-        if isAllDay {
-            // Graph uses midnight local for all-day; strip time component.
-            startDate = parseMicrosoftDateTime(start) ?? Date()
-            endDate   = parseMicrosoftDateTime(end)   ?? Date()
-        } else {
-            startDate = parseMicrosoftDateTime(start) ?? Date()
-            endDate   = parseMicrosoftDateTime(end)   ?? Date()
+        // Graph uses the same dateTime/timeZone structure for both timed and all-day events.
+        guard let sd = parseMicrosoftDateTime(start),
+              let ed = parseMicrosoftDateTime(end) else {
+            logger.warning("Skipping Microsoft event \(id): could not parse dateTime fields")
+            return nil
         }
+        startDate = sd
+        endDate   = ed
 
-        let lastModified = parseRFC3339(item["lastModifiedDateTime"] as? String) ?? Date()
+        let lastModified: Date
+        if let parsed = parseRFC3339(item["lastModifiedDateTime"] as? String) {
+            lastModified = parsed
+        } else {
+            logger.warning("Microsoft event \(id): missing or unparseable 'lastModifiedDateTime', using current time")
+            lastModified = Date()
+        }
 
         // Status
         let isCancelled = item["isCancelled"] as? Bool ?? false

@@ -13,12 +13,31 @@ extension Date {
         dateStyle: DateFormatter.Style = .none,
         timeStyle: DateFormatter.Style = .short
     ) -> String {
+        let formatter = Date.cachedFormatter(dateStyle: dateStyle, timeStyle: timeStyle)
+        return formatter.string(from: self)
+    }
+
+    /// Returns a cached `DateFormatter` for the given style combination.
+    ///
+    /// `DateFormatter` creation is expensive. Caching per style pair avoids
+    /// reallocating on every call while still supporting the full style matrix.
+    private static nonisolated(unsafe) var formatterStore: [String: DateFormatter] = [:]
+
+    private static func cachedFormatter(
+        dateStyle: DateFormatter.Style,
+        timeStyle: DateFormatter.Style
+    ) -> DateFormatter {
+        let key = "\(dateStyle.rawValue)-\(timeStyle.rawValue)"
+        if let existing = formatterStore[key] {
+            return existing
+        }
         let formatter = DateFormatter()
         formatter.dateStyle = dateStyle
         formatter.timeStyle = timeStyle
         formatter.timeZone = .current
         formatter.locale = .current
-        return formatter.string(from: self)
+        formatterStore[key] = formatter
+        return formatter
     }
 
     /// A medium date + short time string in the local time zone.
